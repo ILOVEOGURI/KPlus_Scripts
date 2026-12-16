@@ -1,0 +1,5 @@
+let total = 0
+for number in range(250000) {
+    total += (number * 3) % 97
+}
+say total

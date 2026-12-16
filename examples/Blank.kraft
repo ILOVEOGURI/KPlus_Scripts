@@ -1,0 +1,7 @@
+let name: String = scan("What is your name? ")
+let age: String = scan("How old are you? ")
+let gender: String = scan("What is your gender? ")
+
+print("Name: " + name)
+print("Age: " + age)
+print("Gender: " + gender)

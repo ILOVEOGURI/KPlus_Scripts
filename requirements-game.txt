@@ -1,0 +1,2 @@
+# Optional dependency for the Pygame game and drawing APIs.
+pygame-ce>=2.5,<3

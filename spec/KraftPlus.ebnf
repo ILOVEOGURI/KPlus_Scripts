@@ -1,0 +1,97 @@
+(* Kraft+ language grammar, version 0.3.
+   Newlines and semicolons separate statements; whitespace inside expressions
+   is ignored. Comments are removed by the lexer. *)
+
+program         = { NEWLINE | statement } EOF ;
+
+statement       = variableDeclaration
+                | shortDeclaration
+                | outputStatement
+                | returnStatement
+                | ifStatement
+                | whileStatement
+                | forStatement
+                | breakStatement
+                | continueStatement
+                | functionDeclaration
+                | classDeclaration
+                | assignment
+                | expression ;
+
+variableDeclaration
+                = ("let" | "var"), [ "mut" ], IDENTIFIER,
+                  [ ":", TYPE_NAME ], "=", expression, [ ";" ] ;
+shortDeclaration
+                = IDENTIFIER, ":=", expression, [ ";" ] ;
+outputStatement = "say", [ "(" ], expression, { ",", expression },
+                  [ ")" ], [ ";" ]
+                | "print", "(", [ expression, { ",", expression } ], ")",
+                  [ ";" ] ;
+returnStatement = "return", [ expression ], [ ";" ] ;
+breakStatement = "break", [ ";" ] ;
+continueStatement
+                = "continue", [ ";" ] ;
+
+ifStatement     = "if", expression, block, { NEWLINE },
+                  { ( "elif", expression | "else", "if", expression ), block, { NEWLINE } },
+                  [ "else", block ] ;
+whileStatement = "while", expression, block ;
+forStatement    = "for", IDENTIFIER, "in", expression, block ;
+
+functionDeclaration
+                = "func", IDENTIFIER, "(", [ parameterList ], ")",
+                  [ "->", TYPE_NAME ], block ;
+parameterList   = parameter, { ",", parameter } ;
+parameter       = IDENTIFIER, ":", TYPE_NAME ;
+classDeclaration
+                = "class", IDENTIFIER, "{",
+                  { NEWLINE | fieldDeclaration | functionDeclaration },
+                  "}" ;
+fieldDeclaration
+                = IDENTIFIER, ":", TYPE_NAME, [ "=", expression ], [ ";" ] ;
+block           = "{", { NEWLINE | statement }, "}" ;
+
+assignment      = assignable, assignmentOperator, expression, [ ";" ] ;
+assignable      = IDENTIFIER
+                | postfixExpression, ".", IDENTIFIER
+                | postfixExpression, "[", expression, "]" ;
+assignmentOperator
+                = "=" | "+=" | "-=" | "*=" | "/=" | "%=" ;
+
+expression      = orExpression ;
+orExpression    = andExpression, { ( "or" | "||" ), andExpression } ;
+andExpression   = equalityExpression, { ( "and" | "&&" ), equalityExpression } ;
+equalityExpression
+                = comparisonExpression, { ( "==" | "!=" ), comparisonExpression } ;
+comparisonExpression
+                = additiveExpression, { ( "<" | ">" | "<=" | ">=" | "in" ),
+                                         additiveExpression } ;
+additiveExpression
+                = multiplicativeExpression, { ( "+" | "-" ),
+                                                multiplicativeExpression } ;
+multiplicativeExpression
+                = unaryExpression, { ( "*" | "/" | "%" ), unaryExpression } ;
+unaryExpression = ( "not" | "!" | "-" ), unaryExpression
+                | postfixExpression ;
+postfixExpression
+                = primaryExpression, { ".", IDENTIFIER
+                                      | "[", expression, "]"
+                                      | "(", [ argumentList ], ")" } ;
+argumentList    = expression, { ",", expression } ;
+
+primaryExpression
+                = NUMBER | STRING | "true" | "false" | IDENTIFIER
+                | "ask", STRING
+                | "new", IDENTIFIER, "(", [ argumentList ], ")"
+                | parallelExpression
+                | "[", [ expression, { ",", expression }, [ "," ] ], "]"
+                | "{", [ expression, ":", expression,
+                            { ",", expression }, [ "," ] ], "}"
+                | "(", expression, ")" ;
+
+parallelExpression
+                = "parallel", "{", { NEWLINE | "task", IDENTIFIER,
+                  "(", [ argumentList ], ")", [ ";" ] }, "}" ;
+
+TYPE_NAME       = IDENTIFIER ; (* recognized primitive spellings are listed
+                                  in spec/runtime-contract.md *)

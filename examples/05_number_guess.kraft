@@ -1,0 +1,21 @@
+# Example 5: combine random numbers, input, decisions, and a loop.
+let secret = randomInt(1, 10)
+let tries = 0
+
+say "I'm thinking of a number from 1 to 10."
+
+while true {
+    let guess = toInt(ask "Your guess: ")
+    tries = tries + 1
+
+    if guess == secret {
+        say "You got it in", tries, "tries!"
+        break
+    }
+
+    if guess < secret {
+        say "Too low. Try again."
+    } else {
+        say "Too high. Try again."
+    }
+}

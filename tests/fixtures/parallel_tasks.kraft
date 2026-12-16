@@ -1,0 +1,26 @@
+let offset = 10
+let values = [1]
+
+func calculate(value: Int) -> Int {
+    return value * value
+}
+
+func readOffset(value: Int) -> Int {
+    return offset + value
+}
+
+func changeLocalCopy() -> Int {
+    values[0] += 1
+    say "worker value", values[0]
+    return values[0]
+}
+
+offset = 20
+let results = parallel {
+    task calculate(3)
+    task readOffset(5)
+    task changeLocalCopy()
+    task changeLocalCopy()
+}
+say "parent value", values[0]
+say results

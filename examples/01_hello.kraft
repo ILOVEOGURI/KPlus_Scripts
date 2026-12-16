@@ -1,0 +1,3 @@
+# Example 1: show messages with say.
+say "Hello, Kraft+!"
+say "You just ran your first program."

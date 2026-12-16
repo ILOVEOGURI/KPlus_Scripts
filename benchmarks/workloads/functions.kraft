@@ -1,0 +1,9 @@
+func combine(left: Int, right: Int) -> Int {
+    return left * 2 + right
+}
+
+let total = 0
+for number in range(30000) {
+    total += combine(number, 3)
+}
+say total

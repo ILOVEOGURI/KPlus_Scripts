@@ -1,0 +1,7 @@
+let items = []
+let lookup = {}
+for number in range(5000) {
+    items.append(number)
+    lookup[toText(number)] = number
+}
+say sum(items), len(lookup), lookup["4999"]

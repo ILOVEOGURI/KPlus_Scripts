@@ -1,0 +1,15 @@
+func calculate(start: Int, stop: Int) -> Int {
+    let total = 0
+    for number in range(start, stop) {
+        total += (number * 3) % 97
+    }
+    return total
+}
+
+let results = parallel {
+    task calculate(0, 100000)
+    task calculate(100000, 200000)
+    task calculate(200000, 300000)
+    task calculate(300000, 400000)
+}
+say sum(results)

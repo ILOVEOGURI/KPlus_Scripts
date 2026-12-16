@@ -1,0 +1,12 @@
+# Example 3: use numbers and make a choice.
+let answer = toInt(ask "What is 6 times 7? ")
+let points = 0
+
+if answer == 6 * 7 {
+    points = points + 1
+    say "Correct!"
+} else {
+    say "Not quite. 6 times 7 is 42."
+}
+
+say "Points:", points

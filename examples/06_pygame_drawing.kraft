@@ -1,0 +1,46 @@
+# Bonus: use Pygame for a simple keyboard-and-mouse drawing program.
+# Install the optional dependency first: python -m pip install pygame-ce
+let window = gameWindow("Kraft+ Drawing", 680, 440)
+let brushX = 320
+let brushY = 200
+let brushSize = 24
+let speed = 260
+
+func frame() {
+    let seconds = gameDelta(window)
+
+    if gameKeyDown(window, "left") {
+        brushX -= speed * seconds
+    }
+    if gameKeyDown(window, "right") {
+        brushX += speed * seconds
+    }
+    if gameKeyDown(window, "up") {
+        brushY -= speed * seconds
+    }
+    if gameKeyDown(window, "down") {
+        brushY += speed * seconds
+    }
+
+    if brushX < 0 {
+        brushX = 0
+    } elif brushX > 656 {
+        brushX = 656
+    }
+    if brushY < 48 {
+        brushY = 48
+    } elif brushY > 416 {
+        brushY = 416
+    }
+
+    if gameMouseDown(window) {
+        brushX = gameMouseX(window) - brushSize / 2
+        brushY = gameMouseY(window) - brushSize / 2
+    }
+
+    gameClear(window, "white")
+    gameText(window, "Move with arrow keys. Hold the left mouse button to draw.", 12, 12, 23, "black")
+    gameRect(window, brushX, brushY, brushSize, brushSize, [35, 115, 230])
+}
+
+gameLoop(window, frame, 60)

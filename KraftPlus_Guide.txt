@@ -1,0 +1,1022 @@
+KRAFT+ FIELD GUIDE
+=================
+
+Welcome! This guide explains how to run Kraft+, write your first program,
+use the language features that work today, and understand what happens when
+your code runs.
+
+Kraft+ is a small interpreted language project for learning and experimenting.
+It is designed so a beginner can start with short readable instructions and
+gradually meet ideas used in professional programming languages.
+
+The project's "multi-language" idea is to borrow a few recognizable
+spellings and concepts:
+
+  - Python: short, readable statements and approachable dynamic values.
+  - Java, C, and C++: braces around code blocks and familiar type labels.
+  - C#: `var` and the `Console.WriteLine` output spelling.
+  - Go: the `:=` variable spelling and `fmt.Println`.
+  - Lua: `--` comments.
+  - Rust: `let mut` and primitive type names such as `i32`.
+
+These are syntax inspirations, not complete versions of those languages.
+Kraft+ has one grammar and one set of runtime rules, with a default Python
+runtime and an early Java/JVM runtime for the shared console-language subset.
+It does not compile Java, C, C++, C#, Rust, Go, Lua, or Python source code,
+and familiar spellings do not enable those languages' libraries or safety
+features. The goal is to make different ideas easier to compare while
+learning the basics.
+
+
+CONTENTS
+--------
+1. What can I make?
+2. Getting ready
+3. Run your first program
+4. The language, step by step
+5. A small complete program
+6. Classes and desktop forms
+7. Drawing and games with Pygame
+8. How Kraft+ works inside
+9. How to think like a programmer
+10. Built-in helpers
+11. Limits and troubleshooting
+12. Practice ideas
+
+
+1. WHAT CAN I MAKE?
+-------------------
+
+Kraft+ is a good place to practice programming ideas without first learning
+the full rules of several big languages. You can use it to make:
+
+  - Small programs that print messages and do arithmetic
+  - Quizzes, profile forms, and other question-and-answer programs
+  - Text adventures and simple games
+  - Small programs with functions and classes
+  - Basic desktop windows with buttons and labels
+  - Experiments that compare syntax inspired by different languages
+
+The examples folder contains five console programs arranged from easiest to
+hardest: hello, a name greeter, a quiz, a shopping list, and a number-guessing
+game. It also has an optional sixth Pygame drawing example.
+
+Kraft+ is still a small prototype. It is intended for learning and
+experimentation, not for important business software, large games, or
+programs that need high speed or lots of advanced features.
+
+
+2. GETTING READY
+----------------
+
+The simplest way to run Kraft+ from the project folder is with Python. Open
+PowerShell in the Kraft+ project folder and check that Python is available:
+
+  python --version
+
+If Python is installed, you can run a Kraft+ file like this:
+
+  python Kraft_Plus_Runtime\kraft_plus.py examples\01_hello.kraft
+
+Python remains the default. You can also try the early Java runtime if a JDK
+17 or newer is installed and both java and javac are on PATH:
+
+  python Kraft_Plus_Runtime\kraft_plus.py --runtime java examples\01_hello.kraft
+
+The Java interpreter compiles on first use and caches its class files in your
+user cache. Java currently supports the shared console/core language, not
+Tkinter forms, video helpers, or Pygame. `--runtime auto` currently chooses
+Python, because Kraft+ cannot yet safely detect whether every feature in an
+arbitrary program is supported by Java.
+
+The language grammar and runtime rules are written in spec\KraftPlus.ebnf and
+spec\runtime-contract.md. A small portable program is tested on both backends.
+
+To open the starter file instead, run:
+
+  python Kraft_Plus_Runtime\kraft_plus.py
+
+That command runs examples\Blank.kraft. Edit that file with a text editor,
+save it, then run the command again.
+
+You can make your own file too. Save it with a name ending in .kraft, such as
+hello.kraft, and pass that name to the interpreter:
+
+  python Kraft_Plus_Runtime\kraft_plus.py hello.kraft
+
+Paths are relative to the folder where you run the command. If the file is in
+the examples folder, include examples\ before its name.
+
+When Kraft+ runs in a real console window, it waits for you to press Enter
+before closing after the program finishes or reports a Kraft+ error. Piped or
+automated runs do not wait.
+
+
+3. RUN YOUR FIRST PROGRAM
+-------------------------
+
+Create a file named hello.kraft. Put these lines in it:
+
+  say "Hello!"
+  let name = ask "What is your name? "
+  say "Nice to meet you,", name
+
+Run it:
+
+  python Kraft_Plus_Runtime\kraft_plus.py hello.kraft
+
+The program displays Hello!, waits for you to type a name, and then greets
+you. Press Enter after typing your answer.
+
+What the lines mean:
+
+  say "Hello!"
+      Show a message.
+
+  let name = ask "What is your name? "
+      Ask the person using the program a question. Save the answer in a
+      variable called name.
+
+  say "Nice to meet you,", name
+      Show both pieces of text, separated by a space.
+
+Names such as name and score are called variables. A variable is a named place
+where a program can remember a value.
+
+
+4. THE LANGUAGE, STEP BY STEP
+-----------------------------
+
+4.1 Show text
+
+The easiest output command is say:
+
+  say "Welcome to my program"
+  say "Your score is", 10
+
+You can also write it with parentheses:
+
+  say("Welcome to my program")
+  say("Your score is", 10)
+
+The older print form still works and uses parentheses:
+
+  print("Hello!")
+  print("Your score is", 10)
+
+Kraft+ puts a space between separate values in one say or print command.
+Joining text with + also works when both sides are strings:
+
+  let firstName = "Sam"
+  say "Hello, " + firstName
+
+4.2 Ask a question
+
+ask reads a line of text from the keyboard:
+
+  let color = ask "What is your favorite color? "
+  say "You chose", color
+
+Parentheses are allowed too:
+
+  let color = ask("What is your favorite color? ")
+
+The older scan spelling works as well:
+
+  let color = scan("What is your favorite color? ")
+
+Important: ask and scan return text, even when the answer looks like a
+number. Convert an answer before doing math with it:
+
+  let ageText = ask "How old are you? "
+  let age = toInt(ageText)
+  say "Next year you will be", age + 1
+
+toInt changes whole-number text into a whole number. toFloat changes text
+into a decimal number. Invalid number text produces a Kraft+ error.
+
+4.3 Remember and change values
+
+Use let to create a variable. You may add a type label:
+
+  let score = 0
+  let playerName: String = "Riley"
+  let lives: Int = 3
+
+You can change a variable after creating it:
+
+  score = score + 1
+  lives = lives - 1
+
+These alternative declaration styles are also accepted:
+
+  var score = 0
+  let mut score: i32 = 0
+  score := 0
+
+The type labels such as Int, i32, String, and bool are currently hints in the
+syntax only. The interpreter does not check that a value matches its type.
+The spelling let mut is accepted, but Kraft+ does not enforce Rust-style
+immutability rules.
+
+Variable names can use letters, numbers, and underscores, but cannot start
+with a number. Names are case-sensitive: score and Score are different
+variables. Use names that explain what a value means, such as playerScore
+instead of x.
+
+Shorthand updates save typing:
+
+  score += 1
+  score -= 2
+  score *= 3
+  score /= 2
+  score %= 5
+
+They mean the same as writing score = score + 1, and so on. They can also
+update a list item or a class field, for example points[0] += 1.
+
+Common value kinds are:
+
+  Whole numbers:  12
+  Decimal numbers: 3.5
+  Text:           "hello"
+  True or false:  true, false
+
+Useful conversion helpers:
+
+  toInt(value)       Convert text or a number to a whole number.
+  toFloat(value)     Convert text or a number to a decimal number.
+  toText(value)      Turn a value into text.
+
+Text uses double quotation marks. In text, \n makes a new line and \t makes a
+tab. To include a quotation mark or backslash, escape it with a backslash:
+
+  say "First line\nSecond line"
+  say "She said: \"Hi!\""
+
+4.4 Do math and compare values
+
+Math operators:
+
+  +   add
+  -   subtract
+  *   multiply
+  /   divide
+  %   remainder after division
+
+Comparison operators:
+
+  ==  equal to
+  !=  not equal to
+  <   less than
+  >   greater than
+  <=  less than or equal to
+  >=  greater than or equal to
+
+Logic words:
+
+  and
+  or
+  not
+
+The symbols &&, ||, and ! are also accepted for and, or, and not.
+Kraft+ stops early when the left side of and or or already decides the
+answer. This is called short-circuit evaluation.
+
+Operator order, from strongest to weakest, is:
+
+  1. Parentheses, list/map indexes, member access, and function calls
+  2. not and the negative sign
+  3. *, /, %
+  4. +, -
+  5. <, >, <=, >=, in
+  6. ==, !=
+  7. and
+  8. or
+
+When in doubt, use parentheses to show exactly what you mean:
+
+  let answer = (2 + 3) * 4
+
+Example:
+
+  let score = 12
+  if score >= 10 {
+      say "You reached the goal!"
+  }
+
+4.5 Choose what happens
+
+Use if and else to make a choice:
+
+  let answer = ask "Type yes or no: "
+
+  if answer == "yes" {
+      say "You said yes."
+  } else {
+      say "You did not say yes."
+  }
+
+The condition can also be wrapped in parentheses:
+
+  if (score > 0) {
+      say "You have points."
+  }
+
+Braces { and } mark the start and end of a block of code.
+
+Use elif when there are several possibilities:
+
+  let temperature = 18
+
+  if temperature >= 30 {
+      say "Hot"
+  } elif temperature >= 20 {
+      say "Warm"
+  } elif temperature >= 10 {
+      say "Cool"
+  } else {
+      say "Cold"
+  }
+
+Each condition is tested from top to bottom. Only the first matching block
+runs. Kraft+ also accepts `else if` on separate lines.
+
+4.6 Repeat with while
+
+A while loop repeats as long as its condition is true:
+
+  let count = 1
+
+  while count <= 3 {
+      say "Count:", count
+      count = count + 1
+  }
+
+Make sure something inside the loop changes the condition. Otherwise, the
+loop might never stop.
+
+4.7 Keep many values in lists and maps
+
+A list keeps values in order. Item positions start at zero:
+
+  let pets = ["Milo", "Pip", "Luna"]
+  say pets[0]
+  pets[1] = "Poppy"
+  pets.append("Rex")
+  say "There are", len(pets), "pets"
+
+The first item is pets[0], the second is pets[1], and so on. Negative
+positions count backward from the end. Use len(list) to get the number of
+items. You can change an existing item by index and add an item with
+append(value).
+
+A map remembers values by key. Text and numbers make good simple keys:
+
+  let scores = {
+      "Mia": 7,
+      "Jay": 10
+  }
+
+  say "Mia's score is", scores["Mia"]
+  scores["Mia"] = 8
+  scores["Rex"] = 4
+  say "Players:", len(scores)
+
+Map keys are case-sensitive. Asking for a key that is not in the map shows
+an error. Lists and maps can hold other lists or maps, but a list or map
+cannot itself be used as a map key.
+
+For a map, `in` checks its keys:
+
+  if "Mia" in scores {
+      say "Mia has a score."
+  }
+
+For a list or text, `in` checks whether a value or piece of text is present:
+
+  if "green" in colors {
+      say "Green is on the list."
+  }
+
+Lists support common methods like append, remove, pop, and clear:
+
+  let todo = ["read", "draw"]
+  todo.append("code")
+  todo.remove("draw")
+  say todo.pop()
+  say len(todo)
+
+Maps support common methods like get, keys, values, and clear. The global
+`keys(map)` and `values(map)` helpers also return lists:
+
+  let player = {"name": "Mia", "score": 8}
+  say player.get("score")
+  say keys(player)
+  say values(player)
+
+Method names follow the interpreter's Python-backed implementation and may
+grow over time. Prefer the documented methods above for beginner projects.
+
+Use for to visit each item in a list or each key in a map:
+
+  let colors = ["red", "green", "blue"]
+  for color in colors {
+      say color
+  }
+
+  for player in scores {
+      say player, "scored", scores[player]
+  }
+
+You can also go through the letters in text. range makes a sequence of
+whole numbers. Its ending number is not included:
+
+  for number in range(1, 5) {
+      say number
+  }
+
+This prints 1, 2, 3, 4. range(end) starts at zero; range(start, end)
+chooses the start; range(start, end, step) also chooses how much to count by.
+
+Use break to leave a loop early and continue to skip to its next turn:
+
+  for number in range(1, 10) {
+      if number == 3 {
+          continue
+      }
+      if number == 6 {
+          break
+      }
+      say number
+  }
+
+Other useful built-in helpers:
+
+  len(value)             Count characters or items in text, a list, map, or range.
+  randomInt(low, high)   Pick a whole number, including both ends.
+  abs(number)            Get a number's distance from zero.
+  min(list) or min(a, b) Find the smallest value.
+  max(list) or max(a, b) Find the largest value.
+  round(number, places)  Round a number. The places argument is optional.
+
+4.8 Make a function
+
+A function is a named set of instructions that you can use again:
+
+  func greet(name: String) {
+      say "Hello,", name
+  }
+
+greet("Jordan")
+
+Functions can also give a value back with return:
+
+  func add(a: Int, b: Int) -> Int {
+      return a + b
+  }
+
+  let total = add(4, 5)
+  say "The total is", total
+
+Function parameters need a type label in the definition. The type label is
+not checked while the program runs. A function without a return type may
+still return a value, but writing -> Int (or another type) makes the purpose
+clearer to a reader.
+
+Functions can call themselves. This is called recursion. Every recursive
+function needs a stopping case so it eventually finishes:
+
+  func countdown(number: Int) {
+      if number <= 0 {
+          say "Go!"
+      } else {
+          say number
+          countdown(number - 1)
+      }
+  }
+
+  countdown(3)
+
+Use a loop instead when a loop is easier to understand. Recursion can use
+more memory if it calls itself many times.
+
+Functions run when called, not when defined. Define them before calling them
+so the reader can find their instructions easily.
+
+4.9 Make a class and an object
+
+A class describes a kind of thing. An object is one particular thing made
+from that description:
+
+  class Pet {
+      name: String
+
+      func init(petName: String) {
+          this.name = petName
+      }
+
+      func speak() {
+          say "I am", this.name
+      }
+  }
+
+  let myPet = new Pet("Milo")
+  myPet.speak()
+
+The init method runs when new creates an object. Use this.name to read or
+change the object's name field inside a method. Outside the class, use
+myPet.name.
+
+Fields can have starter values:
+
+  class Counter {
+      value: Int = 0
+  }
+
+  let counter = new Counter()
+  counter.value += 1
+
+Kraft+ classes are a small learning feature. They do not currently support
+inheritance, private fields, or static methods.
+
+4.10 Comments and line endings
+
+Comments are notes for people. Kraft+ ignores them:
+
+  # Python-style comment
+  // Java, C, C++, and C#-style comment
+  -- Lua-style comment
+  /* A block comment
+     can use more than one line. */
+
+Most statements can end at a new line. A semicolon is also accepted:
+
+  let score = 1;
+  score = score + 1
+
+4.11 Familiar spellings from other languages
+
+These are Kraft+ shortcuts, not imported libraries or other compilers:
+
+  var name = "Kai"                  Similar declaration spelling to C#
+  let mut score: i32 = 0            Rust-inspired spelling
+  points := 10                      Go-inspired declaration
+  fmt.Println("Hello")              Go-inspired output spelling
+  Console.WriteLine("Hello")        C#-inspired output spelling
+
+Java-, C-, and C++-style braces, type labels, and comments are also accepted.
+You can use some of these styles in the same file, but the interpreter still
+applies Kraft+'s rules to all of them.
+
+
+5. A SMALL COMPLETE PROGRAM
+---------------------------
+
+This program combines variables, questions, a function, a choice, and a loop:
+
+  func cheer(name: String) {
+      say "You can do it,", name
+  }
+
+  let player = ask "What is your name? "
+  let count = 1
+
+  if player == "Ada" {
+      say "Great to meet you, Ada!"
+  } else {
+      say "Welcome to the game,", player
+  }
+
+  while count <= 3 {
+      cheer(player)
+      count = count + 1
+  }
+
+Save it as cheer.kraft, then run:
+
+  python Kraft_Plus_Runtime\kraft_plus.py cheer.kraft
+
+
+6. CLASSES AND SIMPLE WINDOWS
+-----------------------------
+
+Kraft+ includes a few built-in commands for simple desktop windows. They use
+Python's Tkinter toolkit underneath. A Python installation with Tkinter is
+needed to use these commands.
+
+Here is a tiny window with a label and a button:
+
+  let window = uiWindow("My first window", 400, 250)
+  let message = uiLabel(window, "Press the button!")
+
+  func greet() {
+      uiSetText(message, "Hello from Kraft+!")
+  }
+
+  uiButton(window, "Say hello", greet)
+  uiRun(window)
+
+The window commands are:
+
+  uiWindow(title, width, height)
+      Make a window and return it.
+
+  uiLabel(window, text)
+      Put a text label in the window and return the label.
+
+  uiSetText(label, text)
+      Change a label's text.
+
+  uiButton(window, text, function)
+      Add a button that runs a Kraft+ function when clicked. The function
+      must take no parameters.
+
+  uiRun(window)
+      Show the window and wait for it to close.
+
+There are also video-picker helpers for programs that want to let someone
+choose and open a video:
+
+  uiChooseVideo(window)
+      Open a file picker for MP4 and MKV files.
+
+  playVideo(window, path)
+      Ask the Windows default media player to open the chosen video. MKV
+      playback depends on whether that media player supports MKV.
+
+The examples folder focuses on learning the language in small steps. It does
+not include a video-player program.
+
+
+7. DRAWING AND GAMES WITH PYGAME
+--------------------------------
+
+Tkinter is handy for a form with labels and buttons. Pygame is better for a
+game screen that redraws many times per second. Kraft+ provides small
+beginner commands around Pygame so a learner can draw shapes and read input
+without writing Python.
+
+Pygame is an optional dependency. In PowerShell, from the project folder run:
+
+  python -m pip install -r requirements-game.txt
+
+Or install the package directly:
+
+  python -m pip install pygame-ce
+
+Now run the example:
+
+  python Kraft_Plus_Runtime\kraft_plus.py examples\06_pygame_drawing.kraft
+
+Use the arrow keys to move the blue square. Hold the left mouse button to
+move it to the pointer. Close the game window to stop the program.
+
+A tiny Pygame screen looks like this:
+
+  let game = gameWindow("My first game", 640, 400)
+
+  func drawFrame() {
+      gameClear(game, "white")
+      gameText(game, "Hello, game!", 20, 20, 32, "navy")
+      gameCircle(game, 200, 150, 30, "orange")
+  }
+
+  gameLoop(game, drawFrame, 60)
+
+`gameLoop` calls drawFrame repeatedly, up to 60 times a second. Each frame,
+clear the old picture, draw the new picture, and let the loop show it.
+`gameLoop` also listens for the operating-system close button. Do not put
+another `gameLoop` inside a frame function.
+
+Pygame helpers:
+
+  gameWindow(title, width, height)
+      Open a game window. Width and height must be positive whole numbers.
+
+  gameLoop(window, frameFunction, fps)
+      Call a no-argument Kraft+ function each frame. FPS is optional and
+      defaults to 60; allowed values are 1 through 240.
+
+  gameClear(window, color)
+      Fill the screen with a named color ("white", "navy", "orange") or an
+      RGB list such as [20, 100, 240]. RGB channels are 0 to 255.
+
+  gameRect(window, x, y, width, height, color)
+      Draw a filled rectangle. x and y measure from the top-left corner.
+
+  gameCircle(window, centerX, centerY, radius, color)
+      Draw a filled circle.
+
+  gameText(window, text, x, y, size, color)
+      Draw text at a position. Size is a positive whole number.
+
+  gameKeyDown(window, keyName)
+      Check a key while it is held. Names include "left", "right", "up",
+      "down", "space", "a", and "escape".
+
+  gameMouseDown(window, button)
+      Check whether a mouse button is held. Button 1 is left; button 2 is
+      middle; button 3 is right. The button number is optional and defaults
+      to 1.
+
+  gameMouseX(window), gameMouseY(window)
+      Read the mouse pointer's screen position.
+
+  gameDelta(window)
+      Seconds since the previous frame. Multiply movement speed by this
+      value so motion stays similar on fast and slow computers.
+
+  gameQuit(window)
+      End the game loop from inside the frame function.
+
+Example: move a player based on elapsed time:
+
+  let game = gameWindow("Move the square", 640, 400)
+  let playerX = 300
+  let speed = 220
+
+  func drawFrame() {
+      let elapsed = gameDelta(game)
+      if gameKeyDown(game, "left") {
+          playerX -= speed * elapsed
+      }
+      if gameKeyDown(game, "right") {
+          playerX += speed * elapsed
+      }
+      gameClear(game, "black")
+      gameRect(game, playerX, 160, 40, 40, "cyan")
+  }
+
+  gameLoop(game, drawFrame)
+
+This is a simple drawing API, not a full game engine. It does not currently
+provide sprites, sound, collision physics, animation timelines, or a visual
+editor. You can build those ideas using shapes, lists, and functions as the
+language grows. The Windows installer includes Pygame only if it was
+installed before building the installer.
+
+
+8. HOW KRAFT+ WORKS INSIDE
+--------------------------
+
+Kraft+ does not translate your script into Java, C++, Python, or another
+language. The Kraft+ interpreter reads and runs the script itself.
+
+The process has three main steps:
+
+  1. The lexer reads characters and groups them into tokens. For example,
+     let score = 3 becomes tokens for the let keyword, the name score, the
+     equals sign, and the number 3.
+
+  2. The parser checks how those tokens fit Kraft+'s grammar. It builds a
+     tree of program parts, called an abstract syntax tree (AST). The tree
+     records that score is being declared and that its value is 3.
+
+  3. The interpreter walks that tree. It stores variable values, calculates
+     expressions, runs functions, and calls built-in features such as ask,
+     say, uiWindow, and gameRect.
+
+The Python runtime uses Python to do the underlying work; its window helpers
+use Python's Tkinter and optional Pygame package. The Java runtime has its own
+lexer, parser, and evaluator written in Java so the same .kraft file can run
+on the JVM without requiring Python. Both are intended to implement the
+shared grammar and runtime contract; tests compare the portable fixture.
+Python-only integrations remain Python-only instead of being silently
+substituted. A Kraft+ file is still its own script, not secretly Python or
+Java source.
+
+Some of the language's "weird" parts make more sense with this in mind:
+
+  - Several spellings can lead to the same interpreter operation. var and
+    let both create a Kraft+ variable; say and print both display values.
+  - Console.WriteLine and fmt.Println are small compatibility-style shortcuts
+    built into Kraft+. They do not load .NET or Go.
+  - Type names are recognized by the parser, but values are not type-checked.
+  - let mut is accepted as familiar text, but does not make a variable
+    immutable or activate Rust's ownership system.
+  - The interpreter stores variables in environments. A function gets its
+    own local environment; blocks inside if, while, and for also get a child
+    environment. A variable created inside a block is local to that block.
+    Assigning to an already-existing outer variable changes that outer
+    variable; using let inside a function or block creates a local one.
+  - A class object stores its methods and fields. new creates an instance,
+    and this.name accesses that instance's field from a method. Field
+    declarations can include default values.
+
+This is a useful way to experiment with how a language can be built, but it
+also means syntax borrowed from another language does not bring along all of
+that language's libraries, safety rules, or behavior. The Java runtime is an
+early backend: use Python for any program that needs Tkinter, video, or
+Pygame. Automatic runtime detection is not implemented, so `auto` safely
+chooses the default Python runtime.
+
+8.1 Run independent tasks on multiple cores
+
+Use `parallel` when several function calls can calculate answers
+independently:
+
+  func square(number: Int) -> Int {
+      return number * number
+  }
+
+  let answers = parallel {
+      task square(3)
+      task square(5)
+  }
+  say answers
+
+The result is a list in the same order as the task lines, even if the tasks
+finish in a different order. Python runs tasks in separate processes so
+CPU-heavy Kraft+ code can use multiple cores; Java uses JVM worker threads.
+Starting workers and copying data takes time, so `parallel` may be slower for
+small jobs.
+
+Each task gets independent copies of its inputs and the current serializable
+top-level values. Changing a global list or map inside a worker does not
+change it in the parent program. Pass values as arguments and return results
+instead. Values crossing the worker boundary must be serializable numbers,
+text, booleans, lists, maps, or no-value.
+Workers can use functions, classes, and simple literal/arithmetic constants
+defined at the top level of the saved script. Other top-level statements are
+not rerun inside workers.
+
+Task output is collected and displayed in source order. If a task fails, all
+tasks are allowed to finish, then each failure is reported in source order;
+no task output is printed for a failed group. Tasks cannot ask for console
+input, open GUI windows, or start nested parallel groups. These rules avoid
+shared-state surprises. Use `parallel` for independent work, not for tasks
+that need to coordinate or update the same live object.
+
+
+9. HOW TO THINK LIKE A PROGRAMMER
+---------------------------------
+
+Many programs are built from the same few ideas:
+
+  INPUT:      get information from a person or a game device
+  STORAGE:    keep information in variables, lists, and maps
+  PROCESS:    calculate, compare, and change that information
+  OUTPUT:     show a message or draw something
+
+For example, a quiz:
+
+  1. ask for an answer (input)
+  2. remember the answer in a variable (storage)
+  3. compare it with the correct answer and change the score (process)
+  4. say whether it was right (output)
+
+When a program surprises you, trace one value at a time:
+
+  let score = 2
+  score += 3
+  say score
+
+After the first line score is 2. After the second it is 5. The last line
+prints 5. A quick `say` can help you inspect a value while learning.
+
+Divide large ideas into small jobs. Give each job a function with a clear
+name. For example, a game might use `movePlayer`, `checkAnswer`, and
+`showScore`. First make each part work in a tiny program, then combine them.
+
+Test both the usual case and a boundary:
+
+  - What if the list is empty?
+  - What if the player types a different answer?
+  - What if the score is zero?
+  - Can the game sprite move beyond the edge?
+
+Build in small steps. Run your program after each change so you know which
+change caused an error.
+
+
+10. BUILT-IN HELPERS
+--------------------
+
+Console and conversion:
+
+  say value, value...       Show values separated by spaces.
+  print(value, ...)         Parenthesized output spelling.
+  ask(prompt)               Read one line of text from the keyboard.
+  scan(prompt)              Older spelling of ask().
+  toInt(value)              Convert text or a number to a whole number.
+  toFloat(value)            Convert text or a number to a decimal number.
+  toText(value)             Turn one value into text.
+
+Collections:
+
+  len(value)                 Count characters or items in text, list, map,
+                             or range.
+  sum(list)                  Add up a list of numbers.
+  sorted(listOrText)         Return sorted values or characters as a list.
+  contains(collection, item) Check for an item in a list, map, or text.
+  keys(map), values(map)     Return a list of a map's keys or values.
+  join(listOfText, separator) Combine text items with a separator.
+  split(text, separator)     Split text; with no separator, split on spaces.
+
+Text:
+
+  upper(text)                Return uppercase text.
+  lower(text)                Return lowercase text.
+  trim(text)                 Remove spaces at the beginning and end.
+  replace(text, old, new)    Replace every matching piece of text.
+
+Numbers and randomness:
+
+  range(end)                 Count 0 up to, but not including, end.
+  range(start, end)          Count from start up to, but not including, end.
+  range(start, end, step)    Count in steps. Step cannot be zero.
+  randomInt(low, high)       Pick a whole number, including both endpoints.
+  randomChoice(list)         Pick one item from a non-empty list.
+  abs(number)                Distance from zero.
+  min(list) / min(a, b)      Smallest value.
+  max(list) / max(a, b)      Largest value.
+  round(number, places)      Round; places is optional.
+  sqrt(number)               Square root of a non-negative number.
+  sin(number), cos(number)   Trigonometry; values are in radians.
+  floor(number), ceil(number) Round down or up to a whole number.
+  PI                         The approximate value of pi.
+
+`range` uses the same start-inclusive, end-exclusive rule as many popular
+languages. For example, range(1, 4) produces 1, 2, 3.
+
+
+11. LIMITS AND TROUBLESHOOTING
+------------------------------
+
+Kraft+ is intentionally small. At this stage:
+
+  - It supports variables, basic values and math, if/elif/else, while and
+    for loops, lists, maps, functions, classes, and simple member access.
+  - It supports basic Tkinter forms and optional Pygame drawing and input.
+  - It does not have imports, packages, or a full standard library.
+  - List positions start at zero. Reading or changing an item past the end
+    of a list is an error.
+  - Type annotations are not enforced. They help make examples readable and
+    familiar, but do not guarantee that a value has that type.
+  - A script should use Kraft+ syntax even when a spelling looks like it
+    came from another language.
+  - The video playback helper is Windows-specific and opens an external
+    media player; Kraft+ does not decode video itself.
+  - The ask and scan commands always return text. Convert it before math.
+  - Pygame needs the optional pygame-ce package and a desktop display.
+
+If a program does not work, check that:
+
+  - Text is inside double quotes.
+  - Every opening parenthesis (, list bracket [, and code brace { has a
+    matching closing one.
+  - A variable is created with let, var, or := before it is used.
+  - Variable names are spelled the same way everywhere.
+  - A while loop changes something so its condition can eventually become
+    false.
+  - The command points to the correct .kraft file.
+
+The interpreter reports many syntax errors with a line and column. Read the
+first error first; later problems may be caused by that first one.
+
+Common messages:
+
+  "I don't know the variable..."
+      Check spelling and declare the variable before using it.
+
+  "Index ... is outside the available items."
+      List indexes start at zero. Check the list length with len(list).
+
+  "toInt() needs..."
+      The text was not a whole number. For example, "12" works but "twelve"
+      does not.
+
+  "Pygame games need the optional pygame package."
+      Install requirements-game.txt in the same Python environment that
+      runs Kraft+.
+
+  "I expected ... but found..."
+      Check the reported line and column for a missing quote, bracket,
+      parenthesis, or brace.
+
+
+12. PRACTICE IDEAS
+-----------------
+
+Try these in order:
+
+  1. Run examples\01_hello.kraft and change its messages.
+  2. Run examples\02_name_greeter.kraft and personalize the greeting.
+  3. Run examples\03_quiz.kraft and change the question.
+  4. Run examples\04_shopping_list.kraft and add another item.
+  5. Run examples\05_number_guess.kraft and add a try limit.
+  6. Make a score table with a map and show it with a for loop.
+  7. Create a form whose button changes a label.
+  8. Run examples\06_pygame_drawing.kraft and add a second color.
+  9. Use gameMouseDown to draw a circle at the pointer.
+ 10. Make a tiny game with a player, a target, a score, and a way to win.
+ 11. Make your own example and explain what it teaches.
+
+If Kraft+ is shared as an open-source project, keep its limits clear for new
+learners: it is one small language inspired by several others, not a way to
+run all of those languages. Check that the project has a license before
+reusing or redistributing its code.
+
+Have fun, experiment, and change one thing at a time so you can see what
+your code does!

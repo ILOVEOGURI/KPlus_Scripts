@@ -1,0 +1,10 @@
+# Example 4: keep a list and visit each item with for.
+let shopping = ["bread", "apples", "milk"]
+shopping.append("cheese")
+
+say "Shopping list:"
+for item in shopping {
+    say "-", item
+}
+
+say "Total items:", len(shopping)

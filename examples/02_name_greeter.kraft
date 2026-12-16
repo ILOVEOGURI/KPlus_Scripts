@@ -1,0 +1,3 @@
+# Example 2: ask a question and remember the answer.
+let name = ask "What is your name? "
+say "Nice to meet you,", name

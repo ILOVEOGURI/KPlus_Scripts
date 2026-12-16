@@ -1,0 +1,47 @@
+let numbers = [1, 2, 3]
+numbers[1] += 5
+let scores = {"Ada": 4, "Lin": 7}
+
+func add(a: Int, b: Int) -> Int {
+    return a + b
+}
+
+class Counter {
+    total: Int = 0
+    func init(start: Int) {
+        this.total = start
+    }
+    func increase(amount: Int) {
+        this.total += amount
+    }
+    func read() -> Int {
+        return this.total
+    }
+}
+
+let counter = new Counter(2)
+counter.increase(3)
+let total = 0
+for value in numbers {
+    total += value
+}
+let steps = 0
+while steps < 2 {
+    steps += 1
+}
+if add(total, steps) == 13 {
+    say "portable", counter.read(), len(scores)
+} else {
+    say "wrong"
+}
+say sum(numbers), join(sorted(split("pear,apple", ",")), "/")
+say -7 % 3, 1 / 2
+say scores["Lin"], "Ada" in scores, len(range(3))
+say true + 1, floor(-2.2), ceil(-2.2), toFloat(true)
+say split("  alpha   beta  ")
+say toInt("12"), abs(-4), min([3, 1]), max(3, 8), round(2.5)
+say sqrt(9), sin(0), cos(0), randomInt(5, 5), randomChoice(["only"])
+say upper("kraft"), lower("PLUS"), trim("  ok  "), replace("abab", "b", "!")
+say keys(scores), values(scores), scores.get("Ada"), contains(scores, "Lin")
+numbers.append(10)
+say numbers.pop(), len(numbers)

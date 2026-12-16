@@ -1,0 +1,8 @@
+func fibonacci(number: Int) -> Int {
+    if number < 2 {
+        return number
+    }
+    return fibonacci(number - 1) + fibonacci(number - 2)
+}
+
+say fibonacci(20)
